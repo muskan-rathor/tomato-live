@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tomato Live: order dispatch and tracking demo</title>
+  <meta name="description" content="Place an order, play the customer, the restaurant and the rider, and watch it arrive live.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='18' r='12' fill='%23d3222f'/><path d='M8 8q8 6 16 0-5 0-8-5-3 5-8 5' fill='%2316703f'/></svg>">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Tomato Live</h1>
+    <p>One order, three copies of the ticket. Play the customer, the restaurant and the rider yourself.</p>
+    <div class="top-actions">
+      <button id="autoplay" class="btn btn-dark" type="button">Play a full order for me</button>
+      <a href="/docs">API docs</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="map-wrap" aria-label="Live map">
+      <div id="map"></div>
+      <div class="eta" id="eta" role="status" aria-live="polite"></div>
+      <ul class="legend">
+        <li><i class="mk mk-restaurant"></i>Restaurant</li>
+        <li><i class="mk mk-drop"></i>Customer</li>
+        <li><i class="mk mk-rider"></i>Rider</li>
+      </ul>
+    </section>
+
+    <div class="rail">
+      <section class="ticket white" aria-labelledby="h-customer">
+        <h2 id="h-customer">Customer copy</h2>
+        <div id="customer"></div>
+        <form id="ask" class="ask" hidden>
+          <label for="question">Ask support about this order</label>
+          <div class="row"><input id="question" maxlength="300" autocomplete="off" placeholder="Where is my order?"><button class="btn" type="submit">Ask</button></div>
+          <div class="row"><button class="link" type="button" data-ask="Where is my order?">Where is my order?</button><button class="link" type="button" data-ask="Why is my order late?">Why is it late?</button></div>
+          <div id="answer" aria-live="polite"></div>
+        </form>
+      </section>
+      <section class="ticket yellow" aria-labelledby="h-restaurant">
+        <h2 id="h-restaurant">Restaurant copy</h2>
+        <div id="restaurant"></div>
+      </section>
+      <section class="ticket pink" aria-labelledby="h-rider">
+        <h2 id="h-rider">Rider copy</h2>
+        <div id="rider"></div>
+      </section>
+    </div>
+    <p id="notice" class="notice" role="alert" hidden></p>
+
+    <div class="below">
+      <section aria-labelledby="h-rush">
+        <h2 id="h-rush">Rush hour</h2>
+        <p>Sends 24 orders to 12 moving riders at once and counts what the riders really received. Each rider can carry two orders.</p>
+        <button id="rush" class="btn btn-dark" type="button">Start a rush</button>
+        <dl id="rush-stats" class="stats" hidden></dl>
+        <p id="rush-result" role="status"></p>
+      </section>
+      <section aria-labelledby="h-ops">
+        <h2 id="h-ops">Operations desk</h2>
+        <form id="ops-login">
+          <p>Shows the queue and why orders are late. Sign in with the admin login from the README.</p>
+          <div class="row">
+            <label>Email <input id="ops-email" type="email" value="admin@tomato.test" autocomplete="username" required></label>
+            <label>Password <input id="ops-password" type="password" autocomplete="current-password" required></label>
+            <button class="btn" type="submit">Sign in</button>
+          </div>
+        </form>
+        <div id="ops"></div>
+      </section>
+    </div>
+  </main>
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+services:
+  - type: keyvalue
+    name: tomato-redis
+    plan: free
+    region: singapore
+    ipAllowList: [] # reachable only from inside Render
+  - type: web
+    name: tomato-live
+    runtime: node
+    plan: free
+    region: singapore # keep Neon in Singapore as well: every order touches Postgres several times
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - { key: NODE_VERSION, value: '22' }
+      - { key: DATABASE_URL, sync: false } # Neon connection string, typed into the dashboard
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: GEMINI_MODEL, value: gemini-3.8-flash }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: PAYMENT_WEBHOOK_SECRET, value: whsec_aiopen_r2_test } # test value given in the brief
+      - { key: EVAL_HOOKS_ENABLED, value: 'true' }
+      - { key: MOCK_PAYMENTS_ENABLED, value: 'true' }
+      - { key: DEMO_PASSWORD, value: tomato-demo } # public on purpose, see README
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: tomato-redis, property: connectionString }
