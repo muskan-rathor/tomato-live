@@ -86,7 +86,7 @@ Each SSE stream listens on `order:<id>`, and on `rider:<id>` once a rider is ass
 
 The server picks the order and checks access. The model can only call `get_order_status` and `get_delay_report`, and neither takes an order id, so a prompt cannot reach another customer's order. The first model turn is forced to call a tool.
 
-The answer is then compared with the tool results. If it claims another status or contains an unknown number, a template answer built from the same data replaces it. This is a pattern check, so it catches wrong statuses and numbers, not every possible wrong sentence. The template also answers when the model is down or has no key. The response shows `tool_calls` and `source`.
+The answer is then compared with the tool results. If it claims another status or contains an unknown number, a template answer built from the same data replaces it. This is a pattern check, so it catches wrong statuses and numbers, not every possible wrong sentence. If the first model is busy, a second one is tried. The template answers when both fail or there is no key. The response shows `tool_calls` and `source`.
 
 **Delay reasons** use no model. Each stage's real duration is compared with the plan behind the promised time, and the stage that overran most is the reason. `GET /api/ops/delays` groups late orders by reason.
 

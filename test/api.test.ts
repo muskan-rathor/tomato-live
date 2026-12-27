@@ -175,9 +175,11 @@ test('support: the model answers through tools, and an invented answer is replac
   const realFetch = globalThis.fetch;
   const requests: any[] = [];
   let finalText = '';
+  let busy = false;
   config.GEMINI_API_KEY = 'fake';
   globalThis.fetch = (async (url: any, init: any) => { // stands in for Gemini: first a tool call, then text
     if (!String(url).includes('googleapis')) return realFetch(url, init);
+    if (busy && String(url).includes(config.GEMINI_MODEL)) return new Response('{}', { status: 503 });
     const body = JSON.parse(init.body);
     requests.push(body);
     const parts = body.contents.length === 1 ? [{ functionCall: { name: 'get_order_status', args: {} } }] : [{ text: finalText }];
@@ -195,6 +197,11 @@ test('support: the model answers through tools, and an invented answer is replac
     assert.equal(bad.source, 'template');
     assert.match(bad.answer, /has been placed/);
     assert.equal(bad.order_id, o.id);
+    busy = true; // first model answers 503: the fallback model takes over
+    finalText = 'Your order is placed and waiting for the restaurant.';
+    const fallback = (await ask()).body;
+    assert.equal(fallback.source, 'model');
+    assert.equal(fallback.tool_calls.length, 1);
   } finally {
     globalThis.fetch = realFetch;
     config.GEMINI_API_KEY = '';

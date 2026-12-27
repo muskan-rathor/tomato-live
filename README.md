@@ -4,7 +4,7 @@ Backend for food order dispatch and live tracking: orders, signed payments, near
 
 **Stack:** Node 22, TypeScript, Express 5, PostgreSQL, Redis. The demo page is plain HTML, CSS and JavaScript with Leaflet, no build step. See [ARCHITECTURE.md](ARCHITECTURE.md) for the design.
 
-- Live demo: `https://YOUR-APP.onrender.com`
+- Live demo: `https://tomato-live-b5bi.onrender.com`
 - API docs: `/docs` (OpenAPI JSON at `/openapi.json`)
 - Health: `/health` (process), `/ready` (Postgres and Redis)
 
@@ -12,10 +12,8 @@ Backend for food order dispatch and live tracking: orders, signed payments, near
 
 ```bash
 docker compose up -d          # Postgres and Redis
-robocopy tomato-live . /E /MOVE
-git add -A
-git commit -m "Move project to repository root"
-git pushnpm install
+cp .env.example .env          # fill in JWT_SECRET, PAYMENT_WEBHOOK_SECRET, DEMO_PASSWORD
+npm install
 npm run dev                   # http://localhost:3000/docs
 ```
 
@@ -100,7 +98,7 @@ A browser's `EventSource` cannot set headers, so this route also accepts `?token
 | M4 Dispatch, 30 s offers, race-safe | Done |
 | M5 Live tracking with ETA | Done (SSE) |
 | M6 Signed, idempotent payments | Done |
-| M7 AI support and delay reasons | Done. Uses Gemini when `GEMINI_API_KEY` is set, templates over the same tools otherwise |
+| M7 AI support and delay reasons | Done. Uses Gemini when `GEMINI_API_KEY` is set, a second Gemini model if the first is busy, templates over the same tools otherwise |
 | G1 Race tests | Done, `test/dispatch.test.ts` |
 | G2 Simulator | Done, `scripts/simulate.ts` |
 | Bonus: batching, surge radius, rate limiting | Done |

@@ -89,12 +89,12 @@ Always call a tool before answering. Use only facts returned by the tools. Never
 If the question is about something else, say you can only help with order status and delays. Answer in at most three short sentences.`;
 
 /** Gemini function calling over REST. Returns null whenever the template should answer instead. */
-async function askModel(question: string, run: (t: ToolName) => Promise<unknown>): Promise<string | null> {
+async function askModel(model: string, question: string, run: (t: ToolName) => Promise<unknown>): Promise<string | null> {
   if (!config.GEMINI_API_KEY) return null;
   const contents: any[] = [{ role: 'user', parts: [{ text: question }] }];
-  const signal = AbortSignal.timeout(12_000);
+  const signal = AbortSignal.timeout(10_000);
   for (let turn = 0; turn < 4; turn++) {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${config.GEMINI_MODEL}:generateContent`, {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST', signal,
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.GEMINI_API_KEY },
       body: JSON.stringify({
@@ -154,18 +154,23 @@ supportRoutes.post('/ask', auth(), rateLimit('support', 20, byUser), async (req,
   await getOrderFor(orderId, user); // 404 or 403 before any model call
   let answer: string | null = null;
   let source: 'model' | 'template' = 'template';
-  try {
-    const text = await askModel(question, run);
-    if (text) {
+  // Each model gets a full attempt. A busy (503), rate-limited (429) or slow model only costs us the next try.
+  for (const model of [config.GEMINI_MODEL, config.GEMINI_FALLBACK_MODEL]) {
+    called.length = 0;
+    try {
+      const text = await askModel(model, question, run);
+      if (!text) continue;
       if (!resultOf('get_order_status')) await run('get_order_status');
       if (isGrounded(text, { status: resultOf('get_order_status'), delay: resultOf('get_delay_report') ?? null })) {
         answer = text;
         source = 'model';
-      } else console.warn('support: ungrounded model answer replaced');
+        break;
+      }
+      console.warn(`support: ${model} gave an ungrounded answer, not used`);
+    } catch (e) {
+      if (e instanceof AppError) throw e;
+      console.warn(`support: ${model} unavailable:`, (e as Error).message);
     }
-  } catch (e) {
-    if (e instanceof AppError) throw e;
-    console.warn('support: model unavailable, using template:', (e as Error).message);
   }
 
   if (!answer) {

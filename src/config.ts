@@ -13,6 +13,7 @@ const env = z.object({
   DEMO_PASSWORD: z.string().optional(), // when set, one demo login per role is created on boot
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_MODEL: z.string().default('gemini-3.8-flash'),
+  GEMINI_FALLBACK_MODEL: z.string().default('gemini-3.5-flash-lite'), // used when the first model is busy
   OFFER_TTL_SECONDS: z.coerce.number().default(30),
   RIDER_OFFLINE_SECONDS: z.coerce.number().default(60),
   RIDER_LOST_SECONDS: z.coerce.number().default(300), // silent this long before pickup: the order is given to someone else
