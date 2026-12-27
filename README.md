@@ -12,8 +12,10 @@ Backend for food order dispatch and live tracking: orders, signed payments, near
 
 ```bash
 docker compose up -d          # Postgres and Redis
-cp .env.example .env          # fill in JWT_SECRET, PAYMENT_WEBHOOK_SECRET, DEMO_PASSWORD
-npm install
+robocopy tomato-live . /E /MOVE
+git add -A
+git commit -m "Move project to repository root"
+git pushnpm install
 npm run dev                   # http://localhost:3000/docs
 ```
 
